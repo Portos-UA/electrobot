@@ -63,13 +63,99 @@ for string in soup.stripped_strings:
 print('onov',onov)
 noti = False
 
-def send_noti():
-    print("Дані оновилися! Надсилаємо сповіщення...")
-    # тут ваш код відправки повідомлення
+import json
+import os
+import requests
+from config import BOT_TOKEN
+
+USERS_FILE = "users.json"
+
+
+def load_users():
+    if not os.path.exists(USERS_FILE):
+        return []
+    with open(USERS_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_users(users):
+    with open(USERS_FILE, "w", encoding="utf-8") as f:
+        json.dump(users, f)
+
+
+def update_subscribers():
+    """Перевіряє нових користувачів, які натиснули /start, і вітає їх."""
+    users = load_users()
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/getUpdates"
+    
+    try:
+        resp = requests.get(url, timeout=10).json()
+    except requests.RequestException:
+        return users
+
+    if not resp.get("ok") or not resp.get("result"):
+        return users
+
+    last_update_id = 0
+    for update in resp["result"]:
+        last_update_id = update["update_id"]
+        message = update.get("message", {})
+        chat_id = message.get("chat", {}).get("id")
+        text = message.get("text", "")
+
+        if chat_id and chat_id not in users:
+            users.append(chat_id)
+            save_users(users)
+            # Надсилаємо вітання новому підписнику
+            requests.post(
+                f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+                json={"chat_id": chat_id, "text": "✅ Ви успішно підписалися на сповіщення!"},
+                timeout=10
+            )
+        elif chat_id and text == "/stop":
+            if chat_id in users:
+                users.remove(chat_id)
+                save_users(users)
+                requests.post(
+                    f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+                    json={"chat_id": chat_id, "text": "❌ Ви відписалися від сповіщень."},
+                    timeout=10
+                )
+
+    # Підтверджуємо Telegram, що обробили ці повідомлення, щоб не читати їх повторно
+    if last_update_id:
+        requests.get(url, params={"offset": last_update_id + 1}, timeout=10)
+
+    return users
+
+
+def send_noti(date1, time1, date2, time2, onov):
+    print('sendnoti start')
+    users = update_subscribers()  # Оновлюємо список підписників перед розсилкою
+    text = (
+        f"⚡ <b>Графік оновився!</b>\n"
+        f"Період 1: {date1} {time1}\n"
+        f"Період 2: {date2} {time2}\n"
+        f"<i>Оновлено: {onov}</i>"
+    )
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+    print(url)
+
+    for chat_id in users[:]:  # Ідемо по копії списку, щоб безпечно видаляти заблокованих
+        try:
+            res = requests.post(url, json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"}, timeout=10)
+            print (res)
+            # Якщо користувач заблокував бота (помилка 403), видаляємо його зі списку
+            if res.status_code == 403:
+                users.remove(chat_id)
+                save_users(users)
+        except requests.RequestException as e:
+            print(f"Помилка з'єднання для {chat_id}: {e}")
+
 import os
 
 path = 'electrobot.csv'
-  
+update_subscribers()  
 # Check whether the specified 
 # path exists or not 
 if not os.path.exists(path):
@@ -95,7 +181,7 @@ if noti:
     with open(path, 'w', encoding='utf-8', newline='') as f:
         writer = csv.writer(f)
         writer.writerow([date1, time1, date2, time2, onov])
-        send_noti()
+        send_noti(date1, time1, date2, time2, onov)
 if onov != ronov:
     with open(path, 'w', encoding='utf-8', newline='') as f:
         writer = csv.writer(f)
