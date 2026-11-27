@@ -28,13 +28,13 @@ table = soup.find('table')
 #rows = []
 
 for i, row in enumerate(table.find_all('tr')):
-    if i == 3:
+    if i == 4:
       for k, yac in enumerate(row.find_all('td')):
         if k == 0:
           date1=yac.text.strip()
         if k == 6:
           time1=yac.text.strip()
-    if i == 4:
+    if i == 5:
       for k, yac in enumerate(row.find_all('td')):
         if k == 0:
           date2=yac.text.strip()
@@ -62,7 +62,7 @@ for string in soup.stripped_strings:
 print(onov)
 import os
 
-path = '/home/portos/electrobot.csv'
+path = 'electrobot.csv'
   
 # Check whether the specified 
 # path exists or not 
