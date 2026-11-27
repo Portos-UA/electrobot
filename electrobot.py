@@ -32,13 +32,13 @@ for i, row in enumerate(table.find_all('tr')):
       for k, yac in enumerate(row.find_all('td')):
         if k == 0:
           date1=yac.text.strip()
-        if k == 6:
+        if k == 11:
           time1=yac.text.strip()
     if i == 5:
       for k, yac in enumerate(row.find_all('td')):
         if k == 0:
           date2=yac.text.strip()
-        if k == 6:
+        if k == 11:
           time2=yac.text.strip() 
 # print(row.text.strip())
 #        header = [el.text.strip() for el in row.find_all('th')]
@@ -58,8 +58,14 @@ print('time2',time2)
 for string in soup.stripped_strings:
  #   print(repr(string))
    if string.startswith("Онов"): 
-        onov=string
-print(onov)
+        onov=string.split(": ", 1)[-1].strip()
+        
+print('onov',onov)
+noti = False
+
+def send_noti():
+    print("Дані оновилися! Надсилаємо сповіщення...")
+    # тут ваш код відправки повідомлення
 import os
 
 path = 'electrobot.csv'
@@ -72,12 +78,25 @@ if not os.path.exists(path):
        pass
  
 import csv, sys
-filename = 'electrobot.csv'
-with open(filename, newline='') as f:
+rdate1 = rtime1 = rdate2 = rtime2 = ronov = ''
+with open(path, newline='') as f:
     reader = csv.reader(f)
     try:
         for row in reader:
+            rdate1, rtime1, rdate2, rtime2, ronov = row
         #    print(row)
             pass
     except csv.Error as e:
-        sys.exit('file {}, line {}: {}'.format(filename, reader.line_num, e))
+        sys.exit('file {}, line {}: {}'.format(path, reader.line_num, e))
+print(rdate1, rtime1, rdate2, rtime2, ronov)
+if (date1, time1, date2, time2) != (rdate1, rtime1, rdate2, rtime2):
+    noti = True
+if noti:
+    with open(path, 'w', encoding='utf-8', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow([date1, time1, date2, time2, onov])
+        send_noti()
+if onov != ronov:
+    with open(path, 'w', encoding='utf-8', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow([date1, time1, date2, time2, onov])
