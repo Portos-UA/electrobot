@@ -48,10 +48,10 @@ for i, row in enumerate(table.find_all('tr')):
 
 
 #print("mogmkomg")
-print('date1',date1)
-print('time1',time1)
-print('date2',date2)
-print('time2',time2)
+# print('date1',date1)
+# print('time1',time1)
+# print('date2',date2)
+# print('time2',time2)
 #import re
 #onov=soup.body.findAll(string='noop')
 #print(onov)
@@ -60,7 +60,7 @@ for string in soup.stripped_strings:
    if string.startswith("Онов"): 
         onov=string.split(": ", 1)[-1].strip()
         
-print('onov',onov)
+# print('onov',onov)
 noti = False
 
 import json
@@ -139,12 +139,12 @@ def send_noti(date1, time1, date2, time2, onov):
         f"<i>Оновлено: {onov}</i>"
     )
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    print(url)
+    # print(url)
 
     for chat_id in users[:]:  # Ідемо по копії списку, щоб безпечно видаляти заблокованих
         try:
             res = requests.post(url, json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"}, timeout=10)
-            print (res)
+            # print (res)
             # Якщо користувач заблокував бота (помилка 403), видаляємо його зі списку
             if res.status_code == 403:
                 users.remove(chat_id)
@@ -174,7 +174,7 @@ with open(path, newline='') as f:
             pass
     except csv.Error as e:
         sys.exit('file {}, line {}: {}'.format(path, reader.line_num, e))
-print(rdate1, rtime1, rdate2, rtime2, ronov)
+# print(rdate1, rtime1, rdate2, rtime2, ronov)
 if (date1, time1, date2, time2) != (rdate1, rtime1, rdate2, rtime2):
     noti = True
 if noti:
