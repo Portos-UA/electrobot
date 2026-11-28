@@ -67,8 +67,11 @@ import json
 import os
 import requests
 from config import BOT_TOKEN
+from pathlib import Path
 
-USERS_FILE = "users.json"
+BASE_DIR = Path(__file__).resolve().parent
+
+USERS_FILE = BASE_DIR / "users.json"
 
 
 def load_users():
@@ -130,7 +133,7 @@ def update_subscribers():
 
 
 def send_noti(date1, time1, date2, time2, onov):
-    print('sendnoti start')
+    # print('sendnoti start')
     users = update_subscribers()  # Оновлюємо список підписників перед розсилкою
     text = (
         f"⚡ <b>Графік оновився!</b>\n"
@@ -154,7 +157,7 @@ def send_noti(date1, time1, date2, time2, onov):
 
 import os
 
-path = 'electrobot.csv'
+path = BASE_DIR / 'electrobot.csv'
 update_subscribers()  
 # Check whether the specified 
 # path exists or not 
