@@ -13,7 +13,7 @@
 
 2. **Клонуйте репозиторій та перейдіть у папку проєкту:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/Portos-UA/electrobot.git
    cd electrobot
    ```
 
