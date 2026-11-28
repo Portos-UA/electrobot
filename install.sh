@@ -18,8 +18,8 @@ if [ ! -f "config.py" ]; then
     echo "Створено config.py з шаблону. Обов'язково впишіть туди свої токени!"
 fi
 
-echo "4. Налаштування cron (запуск о 01, 16, 31 та 46 хвилині щогодини)..."
-CRON_CMD="1,16,31,46 * * * * $PROJECT_DIR/.venv/bin/python $PROJECT_DIR/electrobot.py >> $PROJECT_DIR/bot.log 2>&1"
+echo "4. Налаштування cron (запуск о 01, 16, 31 та 46 хвилині щогодини з низьким пріоритетом)..."
+CRON_CMD="1,16,31,46 * * * * nice -n 19 $PROJECT_DIR/.venv/bin/python $PROJECT_DIR/electrobot.py >> $PROJECT_DIR/bot.log 2>&1"
 
 # Оновлюємо або додаємо запис у crontab без дублювання
 (crontab -l 2>/dev/null | grep -Fv "$PROJECT_DIR/electrobot.py"; echo "$CRON_CMD") | crontab -
