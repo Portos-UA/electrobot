@@ -66,12 +66,41 @@ noti = False
 import json
 import os
 import requests
-from config import BOT_TOKEN
+from config import BOT_TOKEN, VIBER_TOKEN, VIBER_ADMIN_ID
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
 USERS_FILE = BASE_DIR / "users.json"
+def send_viber_channel(date1, time1, date2, time2, onov):
+    if not VIBER_TOKEN or not VIBER_ADMIN_ID:
+        return
+
+    url = "https://chatapi.viber.com/pa/post"
+    headers = {
+        "X-Viber-Auth-Token": VIBER_TOKEN
+    }
+    # Для Viber використовуємо чистий текст без HTML-тегів
+    text = (
+        f"⚡ Графік оновився!\n"
+        f"Період 1: {date1} {time1}\n"
+        f"Період 2: {date2} {time2}\n"
+        f"Оновлено: {onov}"
+    )
+    payload = {
+        "from": VIBER_ADMIN_ID,
+        "type": "text",
+        "text": text
+    }
+
+    try:
+        res = requests.post(url, json=payload, headers=headers, timeout=10).json()
+        if res.get("status") == 0:
+            print("Viber: успішно опубліковано в канал")
+        else:
+            print(f"Помилка Viber: {res}")
+    except requests.RequestException as e:
+        print(f"Помилка з'єднання з Viber: {e}")
 
 
 def load_users():
@@ -154,6 +183,8 @@ def send_noti(date1, time1, date2, time2, onov):
                 save_users(users)
         except requests.RequestException as e:
             print(f"Помилка з'єднання для {chat_id}: {e}")
+    # 2. Публікація у канал Viber
+    send_viber_channel(date1, time1, date2, time2, onov)
 
 import os
 
